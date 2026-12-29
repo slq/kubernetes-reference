@@ -24,6 +24,7 @@ The Services `orders` and `secure-app` are placeholders; replace them with your 
 
 - `Prefix` matches whole path parts: `/shop` matches `/shop/cart`, but not `/shopping`.
 - The TLS Secret must be in the same namespace as the Ingress, and so must the Services.
+- With ingress-nginx, `defaultBackend` catches unknown paths of the listed hosts. Unknown hosts still get a 404.
 - Annotations belong to one controller. Others ignore them without an error.
 
 ## Commands

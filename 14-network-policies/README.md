@@ -28,7 +28,9 @@ The book's repository has no examples for this topic. The links go to the Kubern
 ## Good to know
 
 - **Policies do nothing if the cluster's network plugin does not support them**, and there is no warning. Calico and
-  Cilium do; on managed clusters it can be an option you have to turn on. kind has built-in support since 0.24.
+  Cilium do; on managed clusters it can be an option you have to turn on. Always test that a blocked connection is really blocked.
+- kind supports them since 0.24, but not on every kernel: on Docker Desktop with WSL 2 kernel 5.15 all traffic
+  stayed open. A cluster with `networking.disableDefaultCNI: true` and Calico installed did block it.
 - Ports are those of the **Pod**, not of the Service.
 - Replies to an allowed connection are always allowed.
 - Traffic between a Pod and the node it runs on is always allowed, so health probes keep working.

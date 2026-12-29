@@ -77,6 +77,25 @@ the same names.
 - The book's repository has code for chapters 2, 3 and 5–18. RBAC, NetworkPolicy, autoscaling,
   disruption budgets and quotas have no examples there, so 13–17 are based on the Kubernetes documentation.
 
+## What has been tested
+
+Every manifest except the kind configuration was checked against the published API schemas. Most were also run on kind
+with Kubernetes 1.34, where Pods, storage, Services, rollouts, Jobs, RBAC, network policies (with Calico), CPU
+autoscaling, disruption budgets and quotas behaved as described. Gateway API routes ran on Envoy Gateway, and Ingress
+on ingress-nginx.
+
+These were **not fully tested**, because they need something the test cluster did not have:
+
+| File | What was missing |
+|---|---|
+| `storageclass.yaml`, `pvc-shared-rwx.yaml`, `volume-snapshot.yaml`, `pvc-from-snapshot.yaml` | A cloud storage driver |
+| `service-loadbalancer.yaml` | A cloud provider; no external address was assigned |
+| `service-external-endpoints.yaml` | A real server behind the addresses |
+| `service-traffic-locality.yaml` | Several zones, for the same-zone preference |
+| `hpa-custom-metrics.yaml`, `vpa-recommend-only.yaml` | A metrics adapter and the VPA add-on |
+| `pod-image-pull-secret.yaml`, `job-work-queue.yaml` | Your own image and registry |
+| `grpcroute.yaml` | A gRPC server; the route was accepted, but no call was made |
+
 ## Find any field
 
 ```shell

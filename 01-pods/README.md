@@ -28,6 +28,7 @@ Deployment, StatefulSet, DaemonSet or Job.
 - `postStart` runs at the same time as the main process. The container is not marked running until the
   hook ends, and a failing hook gets the container killed.
 - A process that runs through `sh -c` may never see the stop signal. Start it with `exec`, or directly.
+  Most `busybox` examples here ignore the signal too, so deleting them takes the full 30 seconds.
 
 ## Commands
 

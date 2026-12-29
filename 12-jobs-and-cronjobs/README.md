@@ -22,6 +22,7 @@ A Job runs Pods until the work is done. A CronJob creates a Job on a schedule.
 ## Good to know
 
 - **Make tasks safe to run twice.** Kubernetes can start the same work more than once.
+- A sidecar that ignores the stop signal delays the end of the Job by the grace period, 30 seconds by default.
 - Set `activeDeadlineSeconds`. Without it, a task that hangs runs forever.
 - With `ttlSecondsAfterFinished` the logs disappear along with the Pods. Send them elsewhere if you need them.
 - A Job's Pod template cannot be changed. Delete the Job and create it again.

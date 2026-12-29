@@ -31,7 +31,7 @@ The HTTPRoute files are alternatives for the same host, so apply one at a time. 
 | TLSRoute | `v1` | 1.5; only in the experimental channel, as an alpha version, before that |
 | ReferenceGrant | `v1beta1` | before 1.3; `v1` was added in 1.5 |
 
-TCPRoute and UDPRoute exist as well. They are left out because the book's examples use an alpha version.
+TCPRoute and UDPRoute exist as well, and are `v1` in Gateway API 1.7. They are not covered here.
 
 ## Good to know
 
