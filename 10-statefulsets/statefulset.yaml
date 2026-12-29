@@ -1,0 +1,79 @@
+# Replicas with fixed names (store-0, store-1, ...) and a volume of their own.
+# Each Pod is reachable as  store-0.store-pods.<namespace>.svc.cluster.local
+# Kubernetes does NOT copy data between replicas; the application has to do that.
+apiVersion: v1
+kind: Service
+metadata:
+  name: store-pods
+spec:
+  clusterIP: None                  # headless: gives each Pod its DNS name
+  publishNotReadyAddresses: true   # peers can find each other while starting up
+  selector:
+    app: store
+  ports:
+    - name: http
+      port: 8080
+---
+apiVersion: v1
+kind: Service                      # ordinary Service for clients
+metadata:
+  name: store
+spec:
+  selector:
+    app: store
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: store
+spec:
+  serviceName: store-pods          # the headless Service above
+  replicas: 3
+  podManagementPolicy: OrderedReady   # one by one (default); Parallel starts all at once
+  persistentVolumeClaimRetentionPolicy:   # stable since 1.32
+    whenScaled: Retain             # Delete removes the PVC of a scaled-down replica
+    whenDeleted: Retain            # Delete removes all PVCs with the StatefulSet
+  selector:
+    matchLabels:
+      app: store
+  template:
+    metadata:
+      labels:
+        app: store
+    spec:
+      securityContext:
+        fsGroup: 101               # lets the non-root user write to the volume
+      initContainers:
+        - name: seed
+          image: busybox:1.37
+          command: ["sh", "-c", "[ -f /data/index.html ] || echo \"data of $HOSTNAME\" > /data/index.html"]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      containers:
+        - name: store
+          image: nginxinc/nginx-unprivileged:1.28-alpine
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          volumeMounts:
+            - name: data
+              mountPath: /usr/share/nginx/html
+  volumeClaimTemplates:            # one PVC per replica: data-store-0, data-store-1, ...
+    - metadata:
+        name: data
+      spec:
+        # storageClassName: fast   # leave out to use the cluster default
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 1Gi

@@ -1,0 +1,13 @@
+# When nodes are drained, take down at most one Pod of this application at a time.
+# The best default for stateless applications: it keeps working when you scale.
+# Pairs with ../09-deployments/deployment.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: web
+spec:
+  maxUnavailable: 1                # number or percentage, such as "25%"
+  unhealthyPodEvictionPolicy: AlwaysAllow   # broken Pods must not block a node drain
+  selector:
+    matchLabels:
+      app: web

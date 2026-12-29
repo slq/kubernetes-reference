@@ -1,0 +1,21 @@
+# Route by host and path. The most specific match wins, whatever the order.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: shop
+spec:
+  parentRefs:
+    - name: main
+  hostnames:
+    - shop.example.com
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /orders
+      backendRefs:
+        - name: orders
+          port: 80
+    - backendRefs:                 # no matches: everything else
+        - name: web
+          port: 80

@@ -1,0 +1,17 @@
+# Point-in-time copy of a PVC. Needs a CSI driver with snapshot support plus the
+# snapshot CRDs and controller, which are not part of core Kubernetes.
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshotClass
+metadata:
+  name: csi-snapshots
+driver: ebs.csi.aws.com            # CHANGE ME: same driver as the StorageClass
+deletionPolicy: Retain             # keep the stored snapshot if this object is deleted
+---
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshot
+metadata:
+  name: app-data-snap-1
+spec:
+  volumeSnapshotClassName: csi-snapshots
+  source:
+    persistentVolumeClaimName: app-data

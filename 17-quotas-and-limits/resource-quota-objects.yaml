@@ -1,0 +1,16 @@
+# Cap the number of objects and the storage of a namespace. Useful for things that
+# cost money, such as load balancers and disks.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: objects
+  namespace: demo                  # CHANGE ME
+spec:
+  hard:
+    services.loadbalancers: "1"
+    services.nodeports: "5"        # load balancers normally use node ports too
+    persistentvolumeclaims: "10"
+    requests.storage: 100Gi
+    fast.storageclass.storage.k8s.io/requests.storage: 20Gi   # only the class "fast"
+    count/deployments.apps: "20"   # count/<resource>.<group> works for any kind
+    count/jobs.batch: "50"

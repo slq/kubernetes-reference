@@ -1,0 +1,24 @@
+# Stop every old Pod before starting new ones. Causes downtime. Use it when two
+# versions must never run together, or when the volume allows a single Pod only.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-recreate
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: web-recreate
+  template:
+    metadata:
+      labels:
+        app: web-recreate
+    spec:
+      containers:
+        - name: web
+          image: nginxinc/nginx-unprivileged:1.28-alpine
+          ports:
+            - name: http
+              containerPort: 8080

@@ -1,0 +1,64 @@
+# Starting point for a stateless application: rolling update without lost
+# capacity, health checks, resource settings and a locked-down container.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5          # old ReplicaSets kept for rollback (default 10)
+  minReadySeconds: 10              # a new Pod must stay ready this long to count
+  progressDeadlineSeconds: 300     # report the rollout as failed after this long
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1                  # extra Pods allowed during the update
+      maxUnavailable: 0            # never drop below the replica count
+  selector:                        # cannot be changed after creation
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:                      # must include the selector labels
+        app: web
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          image: nginxinc/nginx-unprivileged:1.28-alpine
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:          # a rollout stops here if the new version is broken
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp            # needed because the root filesystem is read-only
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

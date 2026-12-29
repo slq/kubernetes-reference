@@ -1,0 +1,25 @@
+# Mark important Pods, and limit who can use that mark. When the cluster is full,
+# Pods with a higher priority push out Pods with a lower one.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass                # cluster-wide object, has no namespace
+metadata:
+  name: business-critical
+value: 100000                      # higher wins; Pods without a class get 0
+preemptionPolicy: PreemptLowerPriority   # Never: go first in the queue, evict nobody
+description: "Customer-facing services only."
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: business-critical
+  namespace: demo                  # CHANGE ME
+spec:
+  hard:
+    pods: "5"                      # at most 5 such Pods in this namespace
+  scopeSelector:
+    matchExpressions:
+      - scopeName: PriorityClass
+        operator: In
+        values: ["business-critical"]
+# Use it in a Pod with:  priorityClassName: business-critical
+# Namespaces without such a quota are not limited.

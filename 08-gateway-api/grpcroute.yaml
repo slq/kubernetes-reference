@@ -1,0 +1,18 @@
+# Route gRPC calls by service and method name.
+apiVersion: gateway.networking.k8s.io/v1
+kind: GRPCRoute
+metadata:
+  name: orders-grpc
+spec:
+  parentRefs:
+    - name: main
+  hostnames:
+    - grpc.example.com
+  rules:
+    - matches:
+        - method:
+            service: shop.v1.OrderService
+            method: GetOrder       # leave out to match every method
+      backendRefs:
+        - name: orders-grpc
+          port: 9000

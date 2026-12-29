@@ -1,0 +1,24 @@
+# Scratch space on a real disk: a PVC that is created and deleted with the Pod.
+# Use it when emptyDir would put too much on the node's own disk.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: big-scratch
+spec:
+  containers:
+    - name: main
+      image: busybox:1.37
+      command: ["sh", "-c", "df -h /scratch; sleep infinity"]
+      volumeMounts:
+        - name: scratch
+          mountPath: /scratch
+  volumes:
+    - name: scratch
+      ephemeral:
+        volumeClaimTemplate:       # the PVC will be named big-scratch-scratch
+          spec:
+            accessModes:
+              - ReadWriteOnce
+            resources:
+              requests:
+                storage: 5Gi

@@ -1,0 +1,45 @@
+# Update replicas in stages. Only Pods numbered >= partition get the new
+# template, so with 3 replicas and partition 2 just staged-2 is updated.
+# Lower the partition step by step (2, 1, 0) to finish the rollout.
+apiVersion: v1
+kind: Service
+metadata:
+  name: staged-pods
+spec:
+  clusterIP: None
+  selector:
+    app: staged
+  ports:
+    - name: http
+      port: 8080
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: staged
+spec:
+  serviceName: staged-pods
+  replicas: 3
+  minReadySeconds: 10
+  updateStrategy:
+    type: RollingUpdate            # OnDelete: a Pod is updated only when you delete it
+    rollingUpdate:
+      partition: 2
+  selector:
+    matchLabels:
+      app: staged
+  template:
+    metadata:
+      labels:
+        app: staged
+    spec:
+      containers:
+        - name: web
+          image: nginxinc/nginx-unprivileged:1.28-alpine   # change this to start a rollout
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http

@@ -1,0 +1,18 @@
+# Asks the cloud provider for an external load balancer.
+# This can be reachable from the internet and usually costs money.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-public
+  # annotations:                   # provider options, such as an internal-only balancer
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local     # keeps the client IP; only nodes with a Pod get traffic
+  loadBalancerSourceRanges:        # who may connect, if the provider supports it
+    - 203.0.113.0/24               # CHANGE ME
+  selector:
+    app: web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

@@ -1,0 +1,22 @@
+# Read files of the node itself. Meant for node agents and debugging.
+# Security: hostPath can expose the whole node. Mount the narrowest path you
+# can, read-only. Many clusters block it with Pod Security admission.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: vol-hostpath
+spec:
+  # nodeName: <node>               # uncomment to inspect one specific node
+  containers:
+    - name: main
+      image: busybox:1.37
+      command: ["sh", "-c", "ls /host/log; sleep infinity"]
+      volumeMounts:
+        - name: node-logs
+          mountPath: /host/log
+          readOnly: true
+  volumes:
+    - name: node-logs
+      hostPath:
+        path: /var/log
+        type: Directory            # fail if the path is missing on the node

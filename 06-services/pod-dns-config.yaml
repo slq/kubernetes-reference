@@ -1,0 +1,18 @@
+# Change how one Pod resolves names. The settings end up in /etc/resolv.conf.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: custom-dns
+spec:
+  restartPolicy: Never
+  dnsPolicy: ClusterFirst          # default; None means "use only dnsConfig"
+  dnsConfig:
+    searches:
+      - corp.example.com
+    options:
+      - name: ndots                # fewer useless lookups for external names
+        value: "2"
+  containers:
+    - name: main
+      image: busybox:1.37
+      command: ["cat", "/etc/resolv.conf"]

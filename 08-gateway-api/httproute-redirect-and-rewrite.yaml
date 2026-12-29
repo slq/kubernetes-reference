@@ -1,0 +1,42 @@
+# Redirect: the client is told to use another URL. Here HTTP becomes HTTPS.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: http-to-https
+spec:
+  parentRefs:
+    - name: main
+      sectionName: http            # attach to this listener only, or it loops
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301
+---
+# Rewrite: the backend sees another URL, the client does not notice.
+# /api/v1/orders arrives at the backend as /orders
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: strip-prefix
+spec:
+  parentRefs:
+    - name: main
+      sectionName: https
+  hostnames:
+    - shop.example.com
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/v1
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch   # or ReplaceFullPath
+              replacePrefixMatch: /
+      backendRefs:
+        - name: orders
+          port: 80

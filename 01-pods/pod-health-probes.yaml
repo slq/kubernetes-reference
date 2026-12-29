@@ -1,0 +1,40 @@
+# All three probe types on one container.
+#   startup   - "has it started yet?"      the other two wait until this passes
+#   liveness  - "is it stuck?"             failure restarts the container
+#   readiness - "can it take traffic now?" failure removes it from Services
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web-probes
+  labels:
+    app: web
+spec:
+  containers:
+    - name: web
+      image: nginxinc/nginx-unprivileged:1.28-alpine
+      ports:
+        - name: http
+          containerPort: 8080
+      startupProbe:
+        httpGet:
+          path: /
+          port: http
+        periodSeconds: 5
+        failureThreshold: 24       # allows up to 24 x 5s = 2 minutes to start
+      livenessProbe:
+        httpGet:
+          path: /
+          port: http
+        periodSeconds: 10
+        timeoutSeconds: 2
+        failureThreshold: 3
+      readinessProbe:
+        httpGet:
+          path: /
+          port: http
+        periodSeconds: 5
+        failureThreshold: 2
+# Other ways to probe, in place of httpGet:
+#   tcpSocket: { port: 5432 }
+#   exec: { command: ["pg_isready", "-U", "postgres"] }
+#   grpc: { port: 9000 }

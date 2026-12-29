@@ -1,0 +1,40 @@
+# Several metrics, and control over how fast scaling goes. The metric that asks
+# for the most Pods wins. An alternative to hpa-cpu.yaml, not an addition: two
+# autoscalers must not manage the same Deployment.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: web
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: web
+  minReplicas: 3
+  maxReplicas: 20
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+    - type: Resource
+      resource:
+        name: memory               # helps only if the application gives memory back
+        target:
+          type: AverageValue
+          averageValue: 100Mi
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0     # react at once (default)
+      policies:
+        - type: Percent
+          value: 100               # at most double...
+          periodSeconds: 60        # ...every minute
+    scaleDown:
+      stabilizationWindowSeconds: 300   # wait for 5 quiet minutes (default)
+      policies:
+        - type: Pods
+          value: 1                 # then remove one Pod...
+          periodSeconds: 60        # ...per minute

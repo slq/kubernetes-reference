@@ -1,0 +1,24 @@
+# Defaults and bounds for each container and claim. Defaults are filled in when a
+# Pod is created, so Pods that already run do not change.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: defaults
+  namespace: demo                  # CHANGE ME
+spec:
+  limits:
+    - type: Container
+      defaultRequest:              # used when a container sets no request
+        cpu: 50m
+        memory: 64Mi
+      default:                     # used when a container sets no limit
+        memory: 256Mi
+      min:
+        memory: 16Mi
+      max:                         # anything larger is refused
+        memory: 2Gi
+    - type: PersistentVolumeClaim
+      min:
+        storage: 1Gi
+      max:
+        storage: 20Gi

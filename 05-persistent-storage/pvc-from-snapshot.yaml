@@ -1,0 +1,17 @@
+# Restore: a new PVC that starts with the contents of a snapshot.
+# Needs: volume-snapshot.yaml, and the snapshot must be ready to use.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: app-data-restored
+spec:
+  storageClassName: fast           # CHANGE ME: must use the same CSI driver
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi                 # at least the size of the snapshot
+  dataSourceRef:
+    apiGroup: snapshot.storage.k8s.io
+    kind: VolumeSnapshot
+    name: app-data-snap-1

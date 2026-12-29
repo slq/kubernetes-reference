@@ -1,0 +1,32 @@
+# Scale on what the application really does: requests per second or queue length.
+# Needs an adapter that serves these metrics, such as Prometheus Adapter or KEDA.
+# Metric names depend on that adapter.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: orders
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: orders
+  minReplicas: 2
+  maxReplicas: 15
+  metrics:
+    - type: Pods                   # measured per Pod, then averaged
+      pods:
+        metric:
+          name: http_requests_per_second   # CHANGE ME
+        target:
+          type: AverageValue
+          averageValue: "50"
+    - type: External               # comes from outside the cluster, such as a queue
+      external:
+        metric:
+          name: queue_messages_ready       # CHANGE ME
+          selector:
+            matchLabels:
+              queue: orders
+        target:
+          type: AverageValue       # queue length divided by the number of Pods
+          averageValue: "30"

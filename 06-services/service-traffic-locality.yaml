@@ -1,0 +1,31 @@
+# Two ways to keep traffic close to the client.
+#
+# 1. Hard rule: only Pods on the client's own node. If there are none, the
+#    connection FAILS. Fits agents such as ../11-daemonsets/daemonset-local-access.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-local
+spec:
+  internalTrafficPolicy: Local
+  selector:
+    app: node-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+# 2. Preference: same zone if possible, otherwise anywhere. Saves cross-zone cost.
+#    PreferSameZone is stable since 1.35; before 1.34 use the older name PreferClose.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-same-zone
+spec:
+  trafficDistribution: PreferSameZone    # or PreferSameNode
+  selector:
+    app: web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

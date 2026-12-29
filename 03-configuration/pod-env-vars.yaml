@@ -1,0 +1,35 @@
+# Every way to set a single environment variable, and how to use one in args.
+# Needs: configmap.yaml, secret-opaque.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: env-vars
+spec:
+  restartPolicy: Never
+  containers:
+    - name: main
+      image: busybox:1.37
+      command: ["echo"]            # replaces the image ENTRYPOINT
+      args:                        # replaces the image CMD
+        - "listening on $(LISTEN_ADDRESS), log level $(LOG_LEVEL)"
+      env:
+        - name: HOST               # plain value
+          value: "0.0.0.0"
+        - name: LISTEN_PORT        # one key from a ConfigMap
+          valueFrom:
+            configMapKeyRef:
+              name: web-config
+              key: LISTEN_PORT
+        - name: LISTEN_ADDRESS     # built from variables defined earlier in this list
+          value: "$(HOST):$(LISTEN_PORT)"
+        - name: LOG_LEVEL
+          valueFrom:
+            configMapKeyRef:
+              name: web-config
+              key: LOG_LEVEL
+              optional: true       # start even if the ConfigMap or key is missing
+        - name: DB_PASSWORD        # one key from a Secret
+          valueFrom:
+            secretKeyRef:
+              name: web-secret
+              key: DB_PASSWORD

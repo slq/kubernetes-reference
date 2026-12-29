@@ -1,0 +1,14 @@
+# No virtual IP: DNS returns the IPs of the Pods themselves. Used by StatefulSets
+# and by clients that do their own load balancing.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-pods
+spec:
+  clusterIP: None                  # this makes it headless
+  # publishNotReadyAddresses: true # list Pods before they are ready (peer discovery)
+  selector:
+    app: web
+  ports:
+    - name: http
+      port: 8080

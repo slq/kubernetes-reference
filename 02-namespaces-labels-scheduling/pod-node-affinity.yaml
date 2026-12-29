@@ -1,0 +1,29 @@
+# More flexible than nodeSelector: hard rules, soft rules and operators
+# (In, NotIn, Exists, DoesNotExist, Gt, Lt).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web-affinity
+  labels:
+    app: web
+spec:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:     # hard rule
+        nodeSelectorTerms:                                # terms are ORed
+          - matchExpressions:                             # expressions are ANDed
+              - key: kubernetes.io/os
+                operator: In
+                values: ["linux"]
+              - key: maintenance                          # skip nodes with this label
+                operator: DoesNotExist
+      preferredDuringSchedulingIgnoredDuringExecution:    # soft rule
+        - weight: 50                                      # 1-100, higher counts more
+          preference:
+            matchExpressions:
+              - key: disktype
+                operator: In
+                values: ["ssd"]
+  containers:
+    - name: web
+      image: nginxinc/nginx-unprivileged:1.28-alpine

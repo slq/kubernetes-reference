@@ -1,0 +1,15 @@
+# Measure how much CPU and memory the Pods need, without changing them. Good for
+# picking requests. The Vertical Pod Autoscaler is an add-on, not part of core.
+#   kubectl describe verticalpodautoscaler web
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: web
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: web
+  updatePolicy:
+    updateMode: "Off"              # quotes needed: plain Off can be read as false
+                                   # Recreate applies the values by replacing Pods

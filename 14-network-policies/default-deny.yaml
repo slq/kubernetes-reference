@@ -1,0 +1,12 @@
+# Block all traffic to and from every Pod in the namespace. Other policies then
+# open what is needed. This also blocks DNS, so apply allow-dns.yaml with it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: demo                  # CHANGE ME: takes effect at once for running Pods
+spec:
+  podSelector: {}                  # empty selector: every Pod in the namespace
+  policyTypes:                     # listed here, but no rules below: nothing is allowed
+    - Ingress
+    - Egress                       # remove this line to limit incoming traffic only

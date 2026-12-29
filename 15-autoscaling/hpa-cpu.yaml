@@ -1,0 +1,21 @@
+# Add and remove Pods to keep average CPU use near a target. Needs metrics-server,
+# and a CPU request on every container. Remove replicas from the Deployment.
+# Pairs with ../09-deployments/deployment.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: web
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment               # StatefulSet works too
+    name: web
+  minReplicas: 3
+  maxReplicas: 10                  # also protects your budget and your database
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70   # percent of the CPU request, not of the limit

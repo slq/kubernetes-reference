@@ -1,0 +1,42 @@
+# Static provisioning: an administrator registers an existing disk by hand.
+# Here it is a directory or disk attached to one node.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: local
+provisioner: kubernetes.io/no-provisioner   # nothing is created automatically
+volumeBindingMode: WaitForFirstConsumer
+---
+apiVersion: v1
+kind: PersistentVolume             # cluster-wide object, has no namespace
+metadata:
+  name: local-disk-1
+spec:
+  storageClassName: local
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  local:
+    path: /mnt/disks/disk-1        # must already exist on the node
+  nodeAffinity:                    # required for local volumes
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values: ["my-node"]  # CHANGE ME
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: local-data
+spec:
+  storageClassName: local
+  volumeName: local-disk-1         # optional: ask for this exact volume
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi

@@ -1,0 +1,24 @@
+# Hooks around container start and stop, plus the shutdown grace period.
+# Shutdown: preStop runs -> stop signal is sent -> SIGKILL when the grace
+# period ends. The grace period includes the time preStop takes.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web-hooks
+  labels:
+    app: web
+spec:
+  terminationGracePeriodSeconds: 45   # default is 30
+  containers:
+    - name: web
+      image: nginxinc/nginx-unprivileged:1.28-alpine
+      ports:
+        - name: http
+          containerPort: 8080
+      lifecycle:
+        postStart:                 # runs alongside the main process, not before it
+          exec:
+            command: ["sh", "-c", "date > /tmp/started-at"]
+        preStop:                   # gives load balancers time to stop sending traffic
+          exec:
+            command: ["sleep", "10"]

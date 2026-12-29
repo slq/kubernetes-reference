@@ -1,0 +1,32 @@
+# Give people rights in one namespace with the roles Kubernetes already has:
+#   view  - read most objects, but not Secrets
+#   edit  - change most objects, and read Secrets
+#   admin - edit, plus manage Roles and RoleBindings in the namespace
+# A RoleBinding to a ClusterRole grants it in this namespace only.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: developers-edit
+  namespace: demo
+subjects:
+  - kind: Group                    # groups come from your login system
+    name: developers               # CHANGE ME
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: edit
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: support-view
+  namespace: demo
+subjects:
+  - kind: Group
+    name: support                  # CHANGE ME
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view

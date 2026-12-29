@@ -1,0 +1,14 @@
+# Tells Kubernetes how to create volumes on demand. Most clusters ship with one:
+#   kubectl get storageclass
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: fast
+  # annotations:                   # makes it the default for PVCs without a class
+  #   storageclass.kubernetes.io/is-default-class: "true"
+provisioner: ebs.csi.aws.com       # CHANGE ME: depends on the cluster, see README
+parameters:                        # CHANGE ME: options belong to the provisioner
+  type: gp3
+reclaimPolicy: Delete              # Retain keeps the disk after the PVC is deleted
+allowVolumeExpansion: true         # lets you grow a PVC later
+volumeBindingMode: WaitForFirstConsumer   # create the disk in the zone the Pod lands in

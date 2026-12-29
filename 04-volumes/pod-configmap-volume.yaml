@@ -1,0 +1,26 @@
+# Mount ConfigMap entries as files.
+# Needs: ../03-configuration/configmap.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: vol-configmap
+spec:
+  containers:
+    - name: main
+      image: busybox:1.37
+      command: ["sh", "-c", "cat /etc/app/app.properties; sleep infinity"]
+      volumeMounts:
+        - name: config
+          mountPath: /etc/app      # hides anything the image has in this directory
+          readOnly: true
+        - name: config
+          mountPath: /etc/single/app.properties
+          subPath: app.properties  # one file only; NOT refreshed when the ConfigMap changes
+          readOnly: true
+  volumes:
+    - name: config
+      configMap:
+        name: web-config
+        items:                     # leave out to mount every key
+          - key: app.properties
+            path: app.properties

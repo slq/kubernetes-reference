@@ -1,0 +1,23 @@
+# Cookie-based sticky sessions. The annotations work only with ingress-nginx,
+# which is retired (see README); other controllers have their own settings.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shop-sticky
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/session-cookie-name: SHOP_SESSION
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "3600"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: shop.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  name: http

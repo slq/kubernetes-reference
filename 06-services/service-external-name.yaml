@@ -1,0 +1,9 @@
+# DNS alias for something outside the cluster. No proxying and no port mapping.
+# HTTP and TLS clients still send the alias as host name, which some servers reject.
+apiVersion: v1
+kind: Service
+metadata:
+  name: payments-api
+spec:
+  type: ExternalName
+  externalName: api.example.com    # a DNS name, not an IP address

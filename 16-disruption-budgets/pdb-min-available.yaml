@@ -1,0 +1,11 @@
+# Keep a fixed number of Pods running, for example the majority of a cluster of 3.
+# Pairs with ../10-statefulsets/statefulset.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: store
+spec:
+  minAvailable: 2                  # must stay BELOW the replica count, or drains hang
+  selector:
+    matchLabels:
+      app: store

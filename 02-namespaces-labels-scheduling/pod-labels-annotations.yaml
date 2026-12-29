@@ -1,0 +1,24 @@
+# Labels identify objects and can be used in selectors.
+# Annotations carry extra information and cannot be selected on.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web-labelled
+  labels:
+    app: web                       # short label used by the Services in this repository
+    app.kubernetes.io/name: web    # recommended common labels
+    app.kubernetes.io/instance: web-demo
+    app.kubernetes.io/version: "1.28"   # quote values that look like numbers
+    app.kubernetes.io/component: frontend
+    app.kubernetes.io/part-of: shop
+    rel: stable
+  annotations:
+    example.com/owner: "platform-team"
+    example.com/runbook: "https://example.com/runbooks/web"
+spec:
+  containers:
+    - name: web
+      image: nginxinc/nginx-unprivileged:1.28-alpine
+      ports:
+        - name: http
+          containerPort: 8080

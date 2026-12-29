@@ -1,0 +1,25 @@
+# Accept traffic from Pods in another namespace, for example the Gateway or
+# ingress controller. Watch the dashes:
+#   one list item with both selectors  -> namespace AND Pod must match (used here)
+#   two list items, a dash before each -> either one is enough, much wider
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: web-from-ingress
+  namespace: demo
+spec:
+  podSelector:
+    matchLabels:
+      app: web
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-system   # CHANGE ME
+          podSelector:             # no dash here: this is the AND
+            matchLabels:
+              app.kubernetes.io/component: controller       # CHANGE ME
+      ports:
+        - protocol: TCP
+          port: 8080

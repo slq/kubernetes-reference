@@ -1,0 +1,18 @@
+# Split work into numbered parts. Each Pod gets its number (0-11 here) in
+# JOB_COMPLETION_INDEX, for example one Pod per month of the year.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: monthly-report
+spec:
+  completionMode: Indexed
+  completions: 12                  # parts in total
+  parallelism: 3                   # parts running at the same time
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: OnFailure     # restart the container inside the same Pod
+      containers:
+        - name: report
+          image: busybox:1.37
+          command: ["sh", "-c", "echo processing month $((JOB_COMPLETION_INDEX + 1)); sleep 5"]

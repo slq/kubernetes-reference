@@ -1,0 +1,23 @@
+# Let every Pod look up names. Needed as soon as outgoing traffic is restricted.
+# Clusters that run NodeLocal DNSCache or their own DNS may need another target.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: demo
+spec:
+  podSelector: {}
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system   # set on every namespace
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns    # CoreDNS normally carries this label too
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53

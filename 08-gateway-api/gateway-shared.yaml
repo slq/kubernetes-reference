@@ -1,0 +1,36 @@
+# One Gateway owned by the platform team, used by routes in other namespaces.
+# Both sides must agree: the Gateway allows the namespace, the route names the Gateway.
+# Needs: ../02-namespaces-labels-scheduling/namespace.yaml and a namespace called infra
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: shared
+  namespace: infra
+spec:
+  gatewayClassName: example        # CHANGE ME
+  listeners:
+    - name: http
+      port: 80
+      protocol: HTTP
+      allowedRoutes:
+        namespaces:
+          from: Selector           # or All
+          selector:
+            matchLabels:
+              team: platform
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: web
+  namespace: demo
+spec:
+  parentRefs:
+    - name: shared
+      namespace: infra
+  hostnames:
+    - demo.example.com
+  rules:
+    - backendRefs:
+        - name: web
+          port: 80

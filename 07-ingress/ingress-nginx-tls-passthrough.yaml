@@ -1,0 +1,22 @@
+# Send the encrypted stream straight to the Pod, which holds the certificate.
+# ingress-nginx only, and the controller must run with --enable-ssl-passthrough.
+# Paths are ignored: the controller sees nothing but the host name.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: secure-passthrough
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-passthrough: "true"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: secure.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: secure-app
+                port:
+                  number: 443

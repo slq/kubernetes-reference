@@ -1,0 +1,33 @@
+# Route to a Service in another namespace. The owner of that namespace has to
+# allow it with a ReferenceGrant, otherwise the reference is refused.
+# Here the Gateway "main" is expected in the namespace demo, next to the route.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: to-billing
+  namespace: demo
+spec:
+  parentRefs:
+    - name: main
+  hostnames:
+    - billing.example.com
+  rules:
+    - backendRefs:
+        - name: billing
+          namespace: billing
+          port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: allow-routes-from-demo
+  namespace: billing               # lives next to the Service it opens up
+spec:
+  from:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      namespace: demo
+  to:
+    - group: ""                    # core API group
+      kind: Service
+      name: billing                # leave out to allow every Service here

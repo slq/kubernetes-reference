@@ -1,0 +1,16 @@
+# Cap what one namespace can use in total. New objects over the cap are refused;
+# what already runs is left alone.
+# Once a quota covers requests.cpu, every new Pod must set that value. Apply
+# limit-range.yaml first, so that Pods without it get a default.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: compute
+  namespace: demo                  # CHANGE ME
+spec:
+  hard:
+    requests.cpu: "4"
+    requests.memory: 8Gi
+    limits.memory: 16Gi
+    # limits.cpu: "8"              # then every container needs a CPU limit as well
+    pods: "30"

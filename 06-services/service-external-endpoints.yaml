@@ -1,0 +1,26 @@
+# Give external IP addresses a cluster-internal Service name.
+# The Service has no selector, so you list the addresses yourself.
+# EndpointSlice replaces the older Endpoints object (deprecated since 1.33).
+apiVersion: v1
+kind: Service
+metadata:
+  name: legacy-db
+spec:
+  ports:
+    - name: postgres
+      port: 5432
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: legacy-db-1
+  labels:
+    kubernetes.io/service-name: legacy-db   # links the slice to the Service
+addressType: IPv4
+ports:
+  - name: postgres                 # must equal the Service port name
+    port: 5432
+    protocol: TCP
+endpoints:
+  - addresses: ["192.0.2.10"]      # CHANGE ME
+  - addresses: ["192.0.2.11"]      # CHANGE ME

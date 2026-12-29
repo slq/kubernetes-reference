@@ -1,0 +1,20 @@
+# Smallest useful Pod: one container, one named port, resource settings.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  containers:
+    - name: web
+      image: nginxinc/nginx-unprivileged:1.28-alpine
+      ports:
+        - name: http               # Services and probes can refer to this name
+          containerPort: 8080
+      resources:
+        requests:                  # used by the scheduler to pick a node
+          cpu: 50m
+          memory: 64Mi
+        limits:                    # going over the memory limit kills the container
+          memory: 128Mi

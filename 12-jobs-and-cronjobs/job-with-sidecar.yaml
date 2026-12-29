@@ -1,0 +1,21 @@
+# A helper that runs next to the task must be a native sidecar. As an ordinary
+# container it would keep running and the Job would never complete.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: task-with-sidecar
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      initContainers:
+        - name: helper
+          image: busybox:1.37
+          restartPolicy: Always    # makes it a sidecar, stopped once the task is done
+          # Reacts to the stop signal. Without that, the Job would take another 30
+          # seconds (the grace period) to complete.
+          command: ["sh", "-c", "trap 'exit 0' TERM; while true; do echo helping; sleep 5 & wait $!; done"]
+      containers:
+        - name: task
+          image: busybox:1.37
+          command: ["sh", "-c", "sleep 15; echo done"]

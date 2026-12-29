@@ -1,0 +1,43 @@
+# Let Pods talk to the agent on their own node. Two options are shown:
+#   1. Service with internalTrafficPolicy: Local -> call http://node-web
+#   2. hostPort -> call http://<node IP>:18080, node IP from the downward API
+# A third option is hostNetwork: true, which shares the node's whole network.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-web
+spec:
+  selector:
+    matchLabels:
+      app: node-web
+  template:
+    metadata:
+      labels:
+        app: node-web
+    spec:
+      # hostNetwork: true
+      # dnsPolicy: ClusterFirstWithHostNet   # needed with hostNetwork for cluster DNS
+      containers:
+        - name: web
+          image: nginxinc/nginx-unprivileged:1.28-alpine
+          ports:
+            - name: http
+              containerPort: 8080
+              hostPort: 18080      # option 2; must be free on every node
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+---
+apiVersion: v1
+kind: Service                      # option 1
+metadata:
+  name: node-web
+spec:
+  internalTrafficPolicy: Local
+  selector:
+    app: node-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

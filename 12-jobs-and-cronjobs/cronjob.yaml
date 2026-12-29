@@ -1,0 +1,31 @@
+# Create a Job on a schedule. Runs can occasionally be skipped or doubled, so the
+# task should be safe to run twice.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: nightly-cleanup
+spec:
+  #          +------------- minute (0-59)
+  #          | +----------- hour (0-23)
+  #          | | +--------- day of month (1-31)
+  #          | | | +------- month (1-12)
+  #          | | | | +----- day of week (0-6, Sunday = 0)
+  schedule: "0 3 * * *"
+  timeZone: Etc/UTC                # default is the control plane's own time zone
+  concurrencyPolicy: Forbid        # skip a run while the last one is active
+                                   # Allow (default) overlaps, Replace stops the old one
+  startingDeadlineSeconds: 300     # skip a run that is over 5 minutes late
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  # suspend: true                  # pause the schedule
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: cleanup
+              image: busybox:1.37
+              command: ["sh", "-c", "date; echo cleaning up"]

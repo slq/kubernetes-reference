@@ -1,0 +1,17 @@
+# Workers that pull items from a queue until it is empty. Leave completions out:
+# the Job is complete once one worker succeeds and all the others have stopped.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: queue-workers
+spec:
+  parallelism: 4
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: worker
+          image: registry.example.com/team/queue-worker:1.0.0   # CHANGE ME
+          env:
+            - name: QUEUE_URL
+              value: amqp://queue:5672   # CHANGE ME

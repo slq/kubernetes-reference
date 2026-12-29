@@ -1,0 +1,12 @@
+# Non-secret settings: single values and whole files in one object.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-config
+data:
+  LOG_LEVEL: info                  # keys named like this work well with envFrom
+  LISTEN_PORT: "8080"              # values must be strings, so quote numbers
+  app.properties: |                # a whole file; mount it as a volume
+    cache.enabled=true
+    cache.ttl=60s
+# immutable: true                  # blocks edits; replace the object to change it

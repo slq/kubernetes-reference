@@ -1,0 +1,23 @@
+# Local three-node cluster for trying out the manifests in this repository.
+#   kind create cluster --name k8s-ref --config kind-multi-node.yaml
+#   kind delete cluster --name k8s-ref
+apiVersion: kind.x-k8s.io/v1alpha4
+kind: Cluster
+nodes:
+  - role: control-plane
+    labels:
+      ingress-ready: "true"        # lets an ingress controller target this node
+    extraPortMappings:             # port on your machine -> port on this node
+      - containerPort: 80
+        hostPort: 80
+        listenAddress: 127.0.0.1   # not reachable from other machines
+      - containerPort: 443
+        hostPort: 443
+        listenAddress: 127.0.0.1
+      - containerPort: 30080       # matches 06-services/service-nodeport.yaml
+        hostPort: 30080
+        listenAddress: 127.0.0.1
+  - role: worker
+  - role: worker
+# featureGates:                    # turn on features that are off by default
+#   ImageVolume: true              # needed on Kubernetes 1.31-1.34 only

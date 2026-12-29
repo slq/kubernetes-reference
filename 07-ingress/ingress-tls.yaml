@@ -1,0 +1,23 @@
+# HTTPS ends at the ingress controller; traffic to the Pods is plain HTTP.
+# Needs: Secret web-tls, see ../03-configuration/secret-tls.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shop-tls
+spec:
+  ingressClassName: nginx          # CHANGE ME
+  tls:
+    - secretName: web-tls          # same namespace as the Ingress
+      hosts:
+        - shop.example.com         # must be covered by the certificate
+  rules:
+    - host: shop.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  name: http

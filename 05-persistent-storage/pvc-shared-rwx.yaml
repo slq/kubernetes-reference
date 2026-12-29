@@ -1,0 +1,13 @@
+# Storage that Pods on many nodes can write to at the same time.
+# Works only with file storage (EFS, Azure Files, Filestore, NFS), not block disks.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: shared-files
+spec:
+  storageClassName: shared-files   # CHANGE ME: a class backed by file storage
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 10Gi

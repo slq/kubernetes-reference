@@ -1,0 +1,17 @@
+# Stable internal address for a set of Pods. This is the default Service type.
+# Reachable inside the cluster as  web  or  web.<namespace>.svc.cluster.local
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  selector:                        # must match the Pod labels
+    app: web
+  ports:
+    - name: http
+      port: 80                     # port of the Service
+      targetPort: http             # port of the container, by name or number
+  # sessionAffinity: ClientIP      # keep a client IP on the same Pod
+  # ipFamilyPolicy: PreferDualStack   # IPv4 and IPv6, where the cluster has both

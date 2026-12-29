@@ -1,0 +1,36 @@
+# Combine several sources into a single directory.
+# Needs: web-config and web-secret from ../03-configuration
+apiVersion: v1
+kind: Pod
+metadata:
+  name: vol-projected
+  labels:
+    app: vol-projected
+spec:
+  containers:
+    - name: main
+      image: busybox:1.37
+      command: ["sh", "-c", "ls -lR /etc/app; sleep infinity"]
+      volumeMounts:
+        - name: everything
+          mountPath: /etc/app
+          readOnly: true
+  volumes:
+    - name: everything
+      projected:
+        sources:
+          - configMap:
+              name: web-config
+              items:
+                - key: app.properties
+                  path: app.properties
+          - secret:
+              name: web-secret     # here it is name, not secretName
+              items:
+                - key: DB_PASSWORD
+                  path: secrets/db-password
+          - downwardAPI:           # Pod metadata as files; labels refresh on change
+              items:
+                - path: pod/labels
+                  fieldRef:
+                    fieldPath: metadata.labels

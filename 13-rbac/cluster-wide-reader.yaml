@@ -1,0 +1,34 @@
+# Rights in every namespace, or on objects without a namespace such as nodes.
+# Use a ClusterRoleBinding only when a RoleBinding per namespace is not enough.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: inventory
+  namespace: demo
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole                  # has no namespace
+metadata:
+  name: inventory-reader
+rules:
+  - apiGroups: [""]
+    resources: ["nodes", "namespaces", "pods"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "statefulsets", "daemonsets"]
+    verbs: ["get", "list", "watch"]
+  - nonResourceURLs: ["/metrics"]  # URL paths of the API server; ClusterRole only
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: inventory-reader
+subjects:
+  - kind: ServiceAccount
+    name: inventory
+    namespace: demo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: inventory-reader

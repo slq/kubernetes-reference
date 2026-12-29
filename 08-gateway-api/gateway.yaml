@@ -1,0 +1,24 @@
+# Entry point with an HTTP and an HTTPS listener. The other routes in this
+# directory attach to it by name.
+# Needs: Gateway API CRDs, a controller, and Secret web-tls for HTTPS.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: main
+spec:
+  gatewayClassName: example        # CHANGE ME: kubectl get gatewayclass
+  listeners:
+    - name: http
+      port: 80
+      protocol: HTTP
+    - name: https
+      port: 443
+      protocol: HTTPS
+      hostname: "*.example.com"    # optional: limit the listener to these hosts
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: web-tls          # kind defaults to Secret
+      allowedRoutes:
+        namespaces:
+          from: Same               # default: only routes from this namespace

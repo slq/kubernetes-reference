@@ -1,0 +1,29 @@
+# TLS passthrough: the Pod holds the certificate, the Gateway only reads the host
+# name (SNI) from the handshake. Path and header rules are not possible.
+# TLSRoute v1 needs Gateway API 1.5 or newer.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: passthrough
+spec:
+  gatewayClassName: example        # CHANGE ME
+  listeners:
+    - name: tls
+      port: 443
+      protocol: TLS                # not HTTPS
+      tls:
+        mode: Passthrough
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: TLSRoute
+metadata:
+  name: secure-app
+spec:
+  parentRefs:
+    - name: passthrough
+  hostnames:
+    - secure.example.com
+  rules:
+    - backendRefs:
+        - name: secure-app
+          port: 443

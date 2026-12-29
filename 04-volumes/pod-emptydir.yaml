@@ -1,0 +1,32 @@
+# Scratch space shared by the containers of one Pod. It survives container
+# restarts and is deleted together with the Pod.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: vol-emptydir
+spec:
+  containers:
+    - name: writer
+      image: busybox:1.37
+      command: ["sh", "-c", "while true; do date > /out/index.html; sleep 5; done"]
+      volumeMounts:
+        - name: shared
+          mountPath: /out
+    - name: web
+      image: nginxinc/nginx-unprivileged:1.28-alpine
+      ports:
+        - name: http
+          containerPort: 8080
+      volumeMounts:
+        - name: shared
+          mountPath: /usr/share/nginx/html
+          readOnly: true
+        - name: cache
+          mountPath: /cache
+  volumes:
+    - name: shared
+      emptyDir: {}
+    - name: cache
+      emptyDir:
+        medium: Memory             # RAM-backed; counts towards the memory limit
+        sizeLimit: 32Mi

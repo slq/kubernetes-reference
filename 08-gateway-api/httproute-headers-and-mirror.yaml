@@ -1,0 +1,33 @@
+# Change headers on the way in and out, and copy requests to a second backend.
+# Responses from the mirror are thrown away. Mirrored writes still happen, so make
+# sure the mirror does not share a database with production.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: shop-filters
+spec:
+  parentRefs:
+    - name: main
+  hostnames:
+    - shop.example.com
+  rules:
+    - filters:
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:                   # overwrite
+              - name: X-Entry-Point
+                value: gateway
+            remove: ["X-Internal-Debug"]
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            add:                   # append to existing values
+              - name: X-Served-By
+                value: gateway
+        - type: RequestMirror
+          requestMirror:
+            backendRef:
+              name: web-canary
+              port: 80
+      backendRefs:
+        - name: web-stable
+          port: 80

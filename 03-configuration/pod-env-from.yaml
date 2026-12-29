@@ -1,0 +1,21 @@
+# Load every key of a ConfigMap or Secret as an environment variable.
+# Needs: configmap.yaml, secret-opaque.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: env-from
+spec:
+  restartPolicy: Never
+  containers:
+    - name: main
+      image: busybox:1.37
+      command: ["sh", "-c", "env | cut -d= -f1 | sort"]   # prints names, not values
+      envFrom:
+        - configMapRef:
+            name: web-config
+        - secretRef:
+            name: web-secret
+          prefix: APP_             # DB_USER becomes APP_DB_USER
+      env:                         # env wins over envFrom for the same name
+        - name: LOG_LEVEL
+          value: debug

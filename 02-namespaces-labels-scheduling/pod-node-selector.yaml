@@ -1,0 +1,16 @@
+# Simplest way to choose nodes: every listed label must match.
+#   kubectl label node <node> disktype=ssd
+# The Pod stays Pending until a matching node exists.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web-on-ssd
+  labels:
+    app: web
+spec:
+  nodeSelector:
+    disktype: ssd
+    kubernetes.io/arch: amd64      # set automatically on every node
+  containers:
+    - name: web
+      image: nginxinc/nginx-unprivileged:1.28-alpine

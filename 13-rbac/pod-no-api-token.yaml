@@ -1,0 +1,12 @@
+# Most applications never call the Kubernetes API. Leaving the token out gives an
+# attacker who breaks into the container one thing less to use.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: no-api-token
+spec:
+  automountServiceAccountToken: false   # can also be set on the ServiceAccount
+  containers:
+    - name: main
+      image: busybox:1.37
+      command: ["sh", "-c", "ls /var/run/secrets/kubernetes.io || echo 'no token here'; sleep infinity"]

@@ -1,0 +1,39 @@
+# Let web call orders, and nothing else. Behind a default deny both sides need a
+# rule: outgoing for the client and incoming for the server.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: orders-from-web
+  namespace: demo
+spec:
+  podSelector:                     # the Pods this policy protects
+    matchLabels:
+      app: orders
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:             # Pods in the same namespace
+            matchLabels:
+              app: web
+      ports:
+        - protocol: TCP
+          port: 8080               # port of the Pod, not of the Service
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: web-to-orders
+  namespace: demo
+spec:
+  podSelector:
+    matchLabels:
+      app: web
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: orders
+      ports:
+        - protocol: TCP
+          port: 8080

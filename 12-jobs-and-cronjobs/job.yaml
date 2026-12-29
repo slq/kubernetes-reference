@@ -1,0 +1,17 @@
+# Run a task until it succeeds, with limits on retries and time.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: one-off-task
+spec:
+  backoffLimit: 3                  # retries before the Job is marked failed (default 6)
+  activeDeadlineSeconds: 600       # stop the whole Job after 10 minutes
+  ttlSecondsAfterFinished: 3600    # delete the Job and its Pods an hour after it ends
+  # suspend: true                  # create it now, start it later
+  template:
+    spec:
+      restartPolicy: Never         # new Pod per retry, so old logs stay available
+      containers:
+        - name: task
+          image: busybox:1.37
+          command: ["sh", "-c", "echo working; sleep 5; echo done"]

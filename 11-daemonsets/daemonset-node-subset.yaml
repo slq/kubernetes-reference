@@ -1,0 +1,26 @@
+# Run only on nodes with a certain label. Pods come and go as labels change:
+#   kubectl label node <node> gpu=true
+#   kubectl label node <node> gpu-
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: gpu-agent
+spec:
+  selector:
+    matchLabels:
+      app: gpu-agent
+  template:
+    metadata:
+      labels:
+        app: gpu-agent
+    spec:
+      nodeSelector:
+        gpu: "true"
+      tolerations:                 # only this taint, unlike daemonset.yaml
+        - key: gpu
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: agent
+          image: busybox:1.37
+          command: ["sleep", "infinity"]

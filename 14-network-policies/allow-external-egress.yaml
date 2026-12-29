@@ -1,0 +1,26 @@
+# Let Pods reach the internet over HTTPS, but not private networks. The excluded
+# link-local range contains the cloud metadata address, 169.254.169.254.
+# Rules use IP addresses; host names are not part of the standard API.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: web-to-internet
+  namespace: demo
+spec:
+  podSelector:
+    matchLabels:
+      app: web
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0        # IPv4 only; add another ipBlock for IPv6
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 169.254.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443
+          # endPort: 450           # with port, allows a whole range

@@ -1,0 +1,29 @@
+# The everyday case: ask for storage, then mount it. Data outlives the Pod.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: app-data
+spec:
+  # storageClassName: fast         # leave out to use the cluster default
+  accessModes:
+    - ReadWriteOnce                # one node at a time; see README for the other modes
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: app-with-storage
+spec:
+  containers:
+    - name: main
+      image: busybox:1.37
+      command: ["sh", "-c", "date >> /data/starts.log; cat /data/starts.log; sleep infinity"]
+      volumeMounts:
+        - name: data
+          mountPath: /data
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: app-data

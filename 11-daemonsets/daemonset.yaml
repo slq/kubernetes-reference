@@ -1,0 +1,41 @@
+# One Pod per node, for log collectors, monitoring agents and similar.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-agent
+  labels:
+    app: node-agent
+spec:
+  selector:
+    matchLabels:
+      app: node-agent
+  updateStrategy:
+    type: RollingUpdate            # OnDelete: update a node only when you delete its Pod
+    rollingUpdate:
+      maxUnavailable: 1            # nodes updated at the same time
+  template:
+    metadata:
+      labels:
+        app: node-agent
+    spec:
+      tolerations:
+        - operator: Exists         # run on every node, whatever its taints
+      # priorityClassName: system-node-critical   # evict other Pods before this one
+      containers:
+        - name: agent
+          image: busybox:1.37
+          command: ["sh", "-c", "while true; do cat /host/proc/loadavg; sleep 30; done"]
+          resources:               # paid on every node, so keep it small
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 32Mi
+          volumeMounts:
+            - name: proc
+              mountPath: /host/proc
+              readOnly: true
+      volumes:
+        - name: proc
+          hostPath:
+            path: /proc
